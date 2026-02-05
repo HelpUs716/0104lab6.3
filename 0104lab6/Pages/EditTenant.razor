@@ -1,0 +1,75 @@
+﻿@page "/edit-tenant/{Id:int}"
+@inject TenantRepository TenantRepo
+@inject TariffRepository TariffRepo
+@inject NavigationManager Navigation
+
+<h3>Редактирование квартиросъёмщика</h3>
+
+<EditForm Model="@tenant" OnValidSubmit="@EditButtonClick">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="form-group">
+        ФИО:<InputText id="fullName" @bind-Value="tenant.FullName"
+                       class="form-control" />
+    </div>
+    <div class="form-group">
+        Кол-во проживающих:<InputNumber id="residentsCount" @bind-Value="tenant.ResidentsCount"
+                                        class="form-control" />
+    </div>
+    <div class="form-group">
+        Площадь:<InputNumber id="livingArea" @bind-Value="tenant.LivingArea"
+                             class="form-control" step="0.01" />
+    </div>
+    <div class="form-group">
+        Тип квартиры:<InputText id="apartmentType" @bind-Value="tenant.ApartmentType"
+                                class="form-control" />
+    </div>
+    <div class="form-group">
+        Тариф:<InputSelect TValue="int" @bind-Value="tenant.TariffId"
+                           class="form-control">
+            @foreach (var tariff in tariffList!)
+            {
+                <option value="@tariff.Id">@tariff.ApartmentType</option>
+            }
+        </InputSelect>
+    </div>
+    <button type="submit" class="btn btn-success">Сохранить</button>
+</EditForm>
+<a href="/tenants">Назад</a>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private EditTenantModel tenant = new();
+    private List<TariffDto>? tariffList;
+
+    protected override async Task OnInitializedAsync()
+    {
+        tariffList = await TariffRepo.GetForSelectAsync();
+
+        var existing = await TenantRepo.GetByIdAsync(Id);
+        tenant = new EditTenantModel
+        {
+            Id = existing.Id,
+            FullName = existing.FullName,
+            ResidentsCount = existing.ResidentsCount,
+            LivingArea = existing.LivingArea,
+            ApartmentType = existing.ApartmentType,
+            TariffId = existing.TariffId
+        };
+    }
+
+    private async Task EditButtonClick()
+    {
+        try
+        {
+            var result = await TenantRepo.UpdateAsync(tenant);
+            Navigation.NavigateTo("/tenants");
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
+    }
+}

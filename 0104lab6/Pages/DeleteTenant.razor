@@ -1,0 +1,73 @@
+﻿@page "/delete-tenant/{Id:int}"
+@inject TenantRepository TenantRepo
+@inject NavigationManager Navigation
+
+<h3>Удаление квартиросъёмщика</h3>
+
+@if (tenant.FullName == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <h2>@tenant.FullName</h2>
+
+    <div>
+        <div>
+            Кол-во проживающих:<span style="font-size:large">@tenant.ResidentsCount</span>
+            <br />
+        </div>
+
+        <div>
+            Площадь: <span style="font-size:large">@tenant.LivingArea</span>
+            <br />
+        </div>
+
+        <div>
+            Тип квартиры: <span style="font-size:large">@tenant.ApartmentType</span>
+            <br />
+        </div>
+        <div>
+            <span class="alert-danger">Вы действительно хотите удалить @tenant.FullName?</span>
+            <br />
+        </div>
+        <div>
+            <button class="btn btn-primary" @onclick="Delete">Да</button>
+            <button class="btn btn-secondary" @onclick="Back">Нет</button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private TenantDto tenant = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        tenant = await TenantRepo.GetByIdAsync(Id);
+        if (tenant.Id == 0)
+        {
+            Navigation.NavigateTo("/tenants");
+        }
+    }
+
+    private void Back()
+    {
+        Navigation.NavigateTo("/tenants");
+    }
+
+    private async Task Delete()
+    {
+        try
+        {
+            var result = await TenantRepo.DeleteAsync(Id);
+            Navigation.NavigateTo("/tenants");
+        }
+        catch (Exception ex)
+        {          
+            throw;
+        }
+    }
+}

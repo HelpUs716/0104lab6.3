@@ -1,0 +1,44 @@
+﻿@page "/tenants"
+@inject TenantRepository Repo
+
+<h1>Квартиросъёмщики</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Кол-во проживающих</th>
+            <th>Площадь</th>
+            <th>Тип квартиры</th>
+            <th>Долг (руб.)</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var tenant in tenants)
+        {
+            <tr>
+                <td>@tenant.FullName</td>
+                <td>@tenant.ResidentsCount</td>
+                <td>@tenant.LivingArea</td>
+                <td>@tenant.ApartmentType</td>
+                <td>@tenant.Debt.ToString("N2")</td>
+                <td>
+                    <a href="edit-tenant/@tenant.Id" class="btn btn-sm btn-outline-primary">Изменить</a>
+                    <a href="delete-tenant/@tenant.Id" class="btn btn-sm btn-outline-danger">Удалить</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="create-tenant" class="btn btn-success">Добавить квартиросъёмщика</a>
+
+@code {
+    private List<TenantDto> tenants = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        tenants = await Repo.GetAllAsync();
+    }
+}
